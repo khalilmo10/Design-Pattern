@@ -1,0 +1,204 @@
+public class CarRentalSystem_210041170 {
+
+    // ==========================
+    // FACTORY PATTERN
+    // ==========================
+
+    interface Car {
+        String getDescription();
+        double getBasePrice();
+    }
+
+    static class Sedan implements Car {
+        public String getDescription() {
+            return "Sedan";
+        }
+
+        public double getBasePrice() {
+            return 50;
+        }
+    }
+
+    static class SUV implements Car {
+        public String getDescription() {
+            return "SUV";
+        }
+
+        public double getBasePrice() {
+            return 80;
+        }
+    }
+
+    static class SportsCar implements Car {
+        public String getDescription() {
+            return "Sports Car";
+        }
+
+        public double getBasePrice() {
+            return 150;
+        }
+    }
+
+    static class CarFactory {
+        public static Car createCar(String type) {
+            switch (type.toLowerCase()) {
+                case "sedan":
+                    return new Sedan();
+                case "suv":
+                    return new SUV();
+                case "sports":
+                    return new SportsCar();
+                default:
+                    throw new IllegalArgumentException("Unknown car type");
+            }
+        }
+    }
+
+    // ==========================
+    // DECORATOR PATTERN
+    // ==========================
+
+    static abstract class CarDecorator implements Car {
+        protected Car car;
+
+        public CarDecorator(Car car) {
+            this.car = car;
+        }
+    }
+
+    static class GPSDecorator extends CarDecorator {
+        public GPSDecorator(Car car) {
+            super(car);
+        }
+
+        public String getDescription() {
+            return car.getDescription() + ", GPS";
+        }
+
+        public double getBasePrice() {
+            return car.getBasePrice() + 10;
+        }
+    }
+
+    static class InsuranceDecorator extends CarDecorator {
+        public InsuranceDecorator(Car car) {
+            super(car);
+        }
+
+        public String getDescription() {
+            return car.getDescription() + ", Insurance";
+        }
+
+        public double getBasePrice() {
+            return car.getBasePrice() + 20;
+        }
+    }
+
+    static class ChildSeatDecorator extends CarDecorator {
+        public ChildSeatDecorator(Car car) {
+            super(car);
+        }
+
+        public String getDescription() {
+            return car.getDescription() + ", Child Seat";
+        }
+
+        public double getBasePrice() {
+            return car.getBasePrice() + 5;
+        }
+    }
+
+    // ==========================
+    // STRATEGY PATTERN
+    // ==========================
+
+    interface PricingStrategy {
+        double calculatePrice(double basePrice);
+    }
+
+    static class DailyPricing implements PricingStrategy {
+        public double calculatePrice(double basePrice) {
+            return basePrice;
+        }
+    }
+
+    static class WeekendPricing implements PricingStrategy {
+        public double calculatePrice(double basePrice) {
+            return basePrice * 0.9; // 10% discount
+        }
+    }
+
+    static class LuxuryPricing implements PricingStrategy {
+        public double calculatePrice(double basePrice) {
+            return basePrice * 1.25; // 25% surcharge
+        }
+    }
+
+    // ==========================
+    // TEMPLATE PATTERN
+    // ==========================
+
+    static abstract class RentalProcess {
+
+        public final void processRental() {
+            selectCar();
+            addExtras();
+            calculateCost();
+            generateReceipt();
+        }
+
+        protected abstract void selectCar();
+        protected abstract void addExtras();
+        protected abstract void calculateCost();
+
+        protected void generateReceipt() {
+            System.out.println("Receipt generated.");
+            System.out.println("---------------------");
+        }
+    }
+
+    static class CarRental extends RentalProcess {
+
+        private Car car;
+        private PricingStrategy strategy;
+        private double finalCost;
+
+        public CarRental(Car car, PricingStrategy strategy) {
+            this.car = car;
+            this.strategy = strategy;
+        }
+
+        protected void selectCar() {
+            System.out.println("Selected Car: " + car.getDescription());
+        }
+
+        protected void addExtras() {
+            System.out.println("Extras added.");
+        }
+
+        protected void calculateCost() {
+            finalCost = strategy.calculatePrice(car.getBasePrice());
+            System.out.println("Final Cost: $" + finalCost);
+        }
+    }
+
+
+
+    public static void main(String[] args) {
+
+        // Factory creates the car
+        Car car = CarFactory.createCar("SUV");
+
+        // Decorators add rental options
+        car = new GPSDecorator(car);
+        car = new InsuranceDecorator(car);
+
+        // Strategy decides pricing
+        PricingStrategy strategy = new WeekendPricing();
+
+        // Template controls rental workflow
+        RentalProcess rental = new CarRental(car, strategy);
+
+        rental.processRental();
+    }
+}
